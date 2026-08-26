@@ -1,63 +1,50 @@
 "use client"
 
-import { useEffect, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import remarkBreaks from 'remark-breaks';
+import Link from 'next/link';
+import { SignInButton, SignedIn, SignedOut, UserButton } from '@clerk/nextjs';
 
 export default function Home() {
-    const [idea, setIdea] = useState<string>('…loading');
+  return (
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-violet-700 via-indigo-700 to-sky-600 px-6 py-20 text-white">
+      <div className="absolute left-6 top-6 text-xl font-bold tracking-tight sm:left-10 sm:top-8">
+        IdeaGen
+      </div>
 
-    useEffect(() => {
-        const evt = new EventSource('/api');
-        let buffer = '';
+      <SignedIn>
+        <div className="absolute right-6 top-6 sm:right-10 sm:top-8">
+          <UserButton afterSignOutUrl="/" />
+        </div>
+      </SignedIn>
 
-        evt.onmessage = (e) => {
-            buffer += e.data;
-            setIdea(buffer);
-        };
-        evt.onerror = () => {
-            console.error('SSE error, closing');
-            evt.close();
-        };
+      <section className="mx-auto flex max-w-3xl flex-col items-center text-center">
+        <p className="mb-5 text-sm font-semibold uppercase tracking-[0.2em] text-sky-100">
+          AI-powered ideas
+        </p>
+        <h1 className="text-5xl font-bold leading-tight tracking-tight sm:text-6xl md:text-7xl">
+          Generate Your Next
+          <br />
+          Big Business Idea
+        </h1>
+        <p className="mx-auto mb-10 mt-6 max-w-2xl text-lg leading-8 text-indigo-100 sm:text-xl">
+          Harness the power of AI to discover innovative business opportunities tailored for the AI agent economy
+        </p>
 
-        return () => { evt.close(); };
-    }, []);
-
-    return (
-        <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
-            <div className="container mx-auto px-4 py-12">
-                {/* Header */}
-                <header className="text-center mb-12">
-                    <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
-                        Business Idea Generator
-                    </h1>
-                    <p className="text-gray-600 dark:text-gray-400 text-lg">
-                        AI-powered innovation at your fingertips
-                    </p>
-                </header>
-
-                {/* Content Card */}
-                <div className="max-w-3xl mx-auto">
-                    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 backdrop-blur-lg bg-opacity-95">
-                        {idea === '…loading' ? (
-                            <div className="flex items-center justify-center py-12">
-                                <div className="animate-pulse text-gray-400">
-                                    Generating your business idea...
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="markdown-content text-gray-700 dark:text-gray-300">
-                                <ReactMarkdown
-                                    remarkPlugins={[remarkGfm, remarkBreaks]}
-                                >
-                                    {idea}
-                                </ReactMarkdown>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </main>
-    );
+        <SignedOut>
+          <SignInButton mode="modal">
+            <button className="rounded-full bg-white px-8 py-4 text-lg font-semibold text-indigo-700 shadow-xl shadow-indigo-950/20 transition hover:-translate-y-0.5 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              Get Started Free
+            </button>
+          </SignInButton>
+        </SignedOut>
+        <SignedIn>
+          <Link
+            href="/product"
+            className="rounded-full bg-white px-8 py-4 text-lg font-semibold text-indigo-700 shadow-xl shadow-indigo-950/20 transition hover:-translate-y-0.5 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          >
+            Generate Ideas Now
+          </Link>
+        </SignedIn>
+      </section>
+    </main>
+  );
 }
